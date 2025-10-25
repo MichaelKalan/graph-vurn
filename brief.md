@@ -57,7 +57,8 @@ If the system evolved into a real product:
 - Parallelize traversal by node partitions.
 - Add async processing and pagination for large results.
 - Auth.
-- Schema validation (zod)
-- E2E testing
-- Proper error handling
-- UI library + better graph rendering
+- Schema validation (zod).
+- E2E testing.
+- Proper error handling.
+- UI library + better graph rendering.
+- More controlled typing.
