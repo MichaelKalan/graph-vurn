@@ -29,11 +29,14 @@ export function FilterPanel({ filters, onFilterChange }: FilterPanelProps) {
     };
 
     if (isDropdownOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
+      // Use capture phase to ensure we catch all clicks
+      document.addEventListener('mousedown', handleClickOutside, true);
+      document.addEventListener('click', handleClickOutside, true);
     }
 
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('mousedown', handleClickOutside, true);
+      document.removeEventListener('click', handleClickOutside, true);
     };
   }, [isDropdownOpen]);
 

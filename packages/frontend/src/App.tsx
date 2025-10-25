@@ -53,8 +53,6 @@ function App() {
     }));
   };
 
-  const activeFiltersCount = Object.values(filters).filter(Boolean).length;
-
   const handleNodeClick = (node: Node) => {
     setSelectedNode(node);
   };
@@ -66,52 +64,12 @@ function App() {
   return (
     <div className="app">
       <div className="app-container">
-        <aside className="sidebar">
+        {/* Floating Filters - Top Left */}
+        <div className="floating-filters">
           <FilterPanel filters={filters} onFilterChange={handleFilterChange} />
-          
-          {result && (
-            <div className="stats">
-              <h3>Results</h3>
-              <div className="stat-item">
-                <span className="stat-label">Active Filters:</span>
-                <span className="stat-value">{activeFiltersCount}</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-label">Paths Found:</span>
-                <span className="stat-value">{result.pathCount}</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-label">Nodes:</span>
-                <span className="stat-value">{result.nodeCount}</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-label">Edges:</span>
-                <span className="stat-value">{result.edgeCount}</span>
-              </div>
-            </div>
-          )}
+        </div>
 
-          <div className="legend">
-            <h3>Legend</h3>
-            <div className="legend-item">
-              <span className="legend-color public"></span>
-              <span>Public Exposed</span>
-            </div>
-            <div className="legend-item">
-              <span className="legend-color vulnerable"></span>
-              <span>Has Vulnerabilities</span>
-            </div>
-            <div className="legend-item">
-              <span className="legend-color sink"></span>
-              <span>Infrastructure (Sink)</span>
-            </div>
-            <div className="legend-item">
-              <span className="legend-color default"></span>
-              <span>Service</span>
-            </div>
-          </div>
-        </aside>
-
+        {/* Main Graph Content */}
         <main className="main-content">
           {loading && (
             <div className="loading-overlay">
@@ -137,6 +95,29 @@ function App() {
             />
           )}
         </main>
+
+        {/* Horizontal Legend - Bottom Right */}
+        <div className="floating-legend">
+          <div className="legend-title">Legend</div>
+          <div className="legend-items-horizontal">
+            <div className="legend-item">
+              <span className="legend-color public"></span>
+              <span>Public</span>
+            </div>
+            <div className="legend-item">
+              <span className="legend-color vulnerable"></span>
+              <span>Vulnerable</span>
+            </div>
+            <div className="legend-item">
+              <span className="legend-color sink"></span>
+              <span>Sink</span>
+            </div>
+            <div className="legend-item">
+              <span className="legend-color default"></span>
+              <span>Service</span>
+            </div>
+          </div>
+        </div>
 
         {/* Vulnerability Sidebar */}
         {selectedNode && (

@@ -19,3 +19,45 @@
 | **Filtering post traversal** | Simple | Might lead to redundant exploration |
 
 I will go with **DFS with post filtering** for clarity, plus early-stop optimization for sink nodes.
+
+## Implementation Flow
+### Step 1: Schema & Loader
+- Parse the JSON once into a typed graph object.
+- Normalize `to` into an array (since input varies).
+- Build both adjacency and reverse adjacency maps for future flexibility.
+
+### Step 2: Predicate Registry
+- Implemented each filter as a reusable predicate function.
+- Registered them in a map, e.g. `{ startPublic, endSink, hasVulnerability }`.
+- Request parameters are matched dynamically to predicate names.
+
+### Step 3: Traversal & Filtering
+- DFS traversal from all nodes or filtered sources.
+- Accumulate paths up to `maxDepth`.
+- Apply the conjunction of enabled predicates.
+- Reduce matching paths into a distinct subgraph (nodes + edges).
+
+### Step 4: API Layer
+- `/routes` endpoint with query params.
+- Validation via Zod.
+- Response structure includes both `paths` and the minimized graph to simplify the FE rendering.
+
+### Step 5: Frontend
+- React app with simple checkbox filters and a graph visualization.
+- Colored nodes based on kind and vulnerability.
+- Display node tooltips (metadata and vulnerability details).
+
+
+## Scaling Beyond the Assignment
+If the system evolved into a real product:
+- Introduce a graph database.
+- Handle graph source versioning.
+- Separate ingestion and traversal.
+- Cache subgraphs by filter combination.
+- Parallelize traversal by node partitions.
+- Add async processing and pagination for large results.
+- Auth.
+- Schema validation (zod)
+- E2E testing
+- Proper error handling
+- UI library + better graph rendering
