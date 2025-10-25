@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import ReactFlow, {
   Node as FlowNode,
   Edge as FlowEdge,
@@ -17,6 +17,7 @@ import type { Node, NormalizedEdge } from '../../../backend/src/graph/types';
 import { calculateLayout } from '../utils/graphLayout';
 import { getNodeStyle, getEdgeStyle, getMinimapNodeColor } from '../utils/nodeStyles';
 import { renderNodeLabel } from '../utils/nodeLabel';
+import { getDarkerColor } from '../utils/colorUtils';
 import { FloatingEdge } from './FloatingEdge';
 
 // Define custom edge types
@@ -35,10 +36,10 @@ interface GraphViewProps {
 export function GraphView({ nodes, edges, onNodeClick, onBackgroundClick, selectedNodeName }: GraphViewProps) {
   const [flowNodes, setFlowNodes, onNodesChange] = useNodesState([]);
   const [flowEdges, setFlowEdges, onEdgesChange] = useEdgesState([]);
-  const [selectedNodeId, setSelectedNodeId] = React.useState<string | null>(null);
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
   // Sync external selection state (from ESC key or sidebar close)
-  React.useEffect(() => {
+  useEffect(() => {
     if (selectedNodeName === null) {
       setSelectedNodeId(null);
     }
@@ -127,22 +128,6 @@ export function GraphView({ nodes, edges, onNodeClick, onBackgroundClick, select
       return flowNode;
     });
   }, [nodes, edges, selectedNodeId, connectedNodeIds]);
-
-  // Helper function to make colors darker
-  function getDarkerColor(hex: string): string {
-    // Convert hex to RGB
-    const r = parseInt(hex.slice(1, 3), 16);
-    const g = parseInt(hex.slice(3, 5), 16);
-    const b = parseInt(hex.slice(5, 7), 16);
-    
-    // Darken by reducing each channel by 30%
-    const darkerR = Math.max(0, Math.floor(r * 0.7));
-    const darkerG = Math.max(0, Math.floor(g * 0.7));
-    const darkerB = Math.max(0, Math.floor(b * 0.7));
-    
-    // Convert back to hex
-    return `#${darkerR.toString(16).padStart(2, '0')}${darkerG.toString(16).padStart(2, '0')}${darkerB.toString(16).padStart(2, '0')}`;
-  }
 
   // Convert backend edges to React Flow edges
   const convertedEdges = useMemo(() => {

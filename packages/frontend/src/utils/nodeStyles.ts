@@ -1,4 +1,3 @@
-import React from 'react';
 import type { Node } from '../../../backend/src/graph/types';
 
 /**
@@ -53,7 +52,22 @@ export function getNodeCategory(node: Node): keyof typeof NODE_COLORS {
 /**
  * Get CSS styles for a node based on its properties
  */
-export function getNodeStyle(node: Node): React.CSSProperties {
+export function getNodeStyle(node: Node): {
+  backgroundColor: string;
+  border: string;
+  borderRadius: string;
+  padding: string;
+  color: string;
+  fontSize: string;
+  fontWeight: string;
+  width: string;
+  height: string;
+  boxShadow: string;
+  lineHeight: string;
+  display: string;
+  alignItems: string;
+  justifyContent: string;
+} {
   const category = getNodeCategory(node);
   const colors = NODE_COLORS[category];
 

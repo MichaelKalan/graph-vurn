@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { FilterPanel } from './components/FilterPanel';
 import { GraphView } from './components/GraphView';
 import { VulnerabilitySidebar } from './components/VulnerabilitySidebar';
+import { Legend } from './components/Legend';
 import { fetchPaths } from './api/client';
 import type { PathResult } from './api/client';
 import type { Node } from '../../backend/src/graph/types';
@@ -97,27 +98,7 @@ function App() {
         </main>
 
         {/* Horizontal Legend - Bottom Right */}
-        <div className="floating-legend">
-          <div className="legend-title">Legend</div>
-          <div className="legend-items-horizontal">
-            <div className="legend-item">
-              <span className="legend-color public"></span>
-              <span>Public</span>
-            </div>
-            <div className="legend-item">
-              <span className="legend-color vulnerable"></span>
-              <span>Vulnerable</span>
-            </div>
-            <div className="legend-item">
-              <span className="legend-color sink"></span>
-              <span>Sink</span>
-            </div>
-            <div className="legend-item">
-              <span className="legend-color default"></span>
-              <span>Service</span>
-            </div>
-          </div>
-        </div>
+        <Legend />
 
         {/* Vulnerability Sidebar */}
         {selectedNode && (

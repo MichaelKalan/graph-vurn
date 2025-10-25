@@ -1,11 +1,10 @@
-import React from 'react';
 import type { Node } from '../../../backend/src/graph/types';
 import { hasHighSeverityVulnerability } from './nodeStyles';
 
 /**
  * Render the label content for a node
  */
-export function renderNodeLabel(node: Node): React.ReactNode {
+export function renderNodeLabel(node: Node) {
   return (
     <div className="node-label">
       <div className="node-name">{node.name}</div>
