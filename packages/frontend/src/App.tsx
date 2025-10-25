@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { FilterPanel } from './components/FilterPanel';
 import { GraphView } from './components/GraphView';
+import { VulnerabilitySidebar } from './components/VulnerabilitySidebar';
 import { fetchPaths } from './api/client';
 import type { PathResult } from './api/client';
+import type { Node } from '../../backend/src/graph/types';
 import './App.css';
 
 function App() {
@@ -14,6 +16,21 @@ function App() {
   const [result, setResult] = useState<PathResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedNode, setSelectedNode] = useState<Node | null>(null);
+
+  // Handle ESC key to close sidebar and defocus node
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && selectedNode) {
+        setSelectedNode(null);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedNode]);
 
   // Fetch paths when filters change
   useEffect(() => {
@@ -37,6 +54,14 @@ function App() {
   };
 
   const activeFiltersCount = Object.values(filters).filter(Boolean).length;
+
+  const handleNodeClick = (node: Node) => {
+    setSelectedNode(node);
+  };
+
+  const handleCloseSidebar = () => {
+    setSelectedNode(null);
+  };
 
   return (
     <div className="app">
@@ -103,9 +128,23 @@ function App() {
           )}
 
           {!loading && !error && result && (
-            <GraphView nodes={result.graph.nodes} edges={result.graph.edges} />
+            <GraphView 
+              nodes={result.graph.nodes} 
+              edges={result.graph.edges}
+              onNodeClick={handleNodeClick}
+              onBackgroundClick={handleCloseSidebar}
+              selectedNodeName={selectedNode?.name ?? null}
+            />
           )}
         </main>
+
+        {/* Vulnerability Sidebar */}
+        {selectedNode && (
+          <VulnerabilitySidebar 
+            node={selectedNode}
+            onClose={handleCloseSidebar}
+          />
+        )}
       </div>
     </div>
   );
