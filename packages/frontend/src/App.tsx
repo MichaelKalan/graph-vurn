@@ -35,17 +35,35 @@ function App() {
 
   // Fetch paths when filters change
   useEffect(() => {
+    // Prevent duplicate calls using AbortController
+    const abortController = new AbortController();
+    
     setLoading(true);
     setError(null);
 
     fetchPaths(filters as any)
-      .then(setResult)
-      .catch((err) => {
-        console.error('Error fetching paths:', err);
-        setError(err.message);
+      .then((data) => {
+        if (!abortController.signal.aborted) {
+          setResult(data);
+        }
       })
-      .finally(() => setLoading(false));
-  }, [filters]);
+      .catch((err) => {
+        if (!abortController.signal.aborted) {
+          console.error('Error fetching paths:', err);
+          setError(err.message);
+        }
+      })
+      .finally(() => {
+        if (!abortController.signal.aborted) {
+          setLoading(false);
+        }
+      });
+
+    // Cleanup: abort on unmount or dependency change
+    return () => {
+      abortController.abort();
+    };
+  }, [JSON.stringify(filters)]); // Stable dependency based on serialized filters
 
   const handleFilterChange = (filterName: string, value: boolean) => {
     setFilters((prev) => ({

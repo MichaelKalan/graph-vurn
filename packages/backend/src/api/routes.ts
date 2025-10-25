@@ -13,6 +13,7 @@ export function createApiRouter(graph: Graph): Router {
   router.get('/filters', (req: Request, res: Response) => {
     try {
       const filters = getAllFilters();
+      
       res.json({
         filters: filters.map((f) => ({
           name: f.name,
