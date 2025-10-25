@@ -301,23 +301,29 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 3px;
+  width: 100%;
 }
 
 .node-name {
   font-weight: 600;
-  font-size: 13px;
+  font-size: 10px;
   text-align: left;
   word-break: break-word;
-  line-height: 1.3;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .node-badge {
-  font-size: 10px;
-  padding: 3px 8px;
-  border-radius: 12px;
+  font-size: 8px;
+  padding: 1px 4px;
+  border-radius: 8px;
   font-weight: 600;
   white-space: nowrap;
+  line-height: 1.1;
 }
 
 .public-badge {
@@ -342,6 +348,36 @@ body {
   justify-content: center;
   height: 100%;
   background: #f8fafc;
+}
+
+/* React Flow Edge Improvements */
+.react-flow__edge-path {
+  transition: stroke 0.2s ease, stroke-width 0.2s ease;
+}
+
+.react-flow__edge:hover .react-flow__edge-path {
+  stroke: #64748b !important;
+  stroke-width: 2.5px !important;
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: #3b82f6 !important;
+  stroke-width: 3px !important;
+}
+
+/* Improve node interactivity */
+.react-flow__node {
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.react-flow__node:hover {
+  transform: translateY(-2px);
+  z-index: 1000;
+}
+
+.react-flow__node.selected {
+  z-index: 1001;
 }
 
 .empty-state {
