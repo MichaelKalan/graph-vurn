@@ -1,32 +1,33 @@
-import { startPublicFilter, hasVulnerabilityFilter, endSinkFilter } from '../filters.js';
+import { StartPublicFilter, HasVulnerabilityFilter, EndSinkFilter } from '../filters/index.js';
 import { loadGraph } from '../../graph/loader.js';
-import type { Path } from '../../graph/types.js';
+import type { Path } from '../../types/index.js';
 
 describe('Predicate Filters', () => {
   const graph = loadGraph();
 
-  test('startPublicFilter should accept paths starting from public nodes', () => {
+  test('StartPublicFilter should accept paths starting from public nodes', () => {
     const pathFromPublic: Path = ['frontend', 'admin-basic-info-service'];
     const pathNotPublic: Path = ['auth-service', 'prod-postgresdb'];
     
-    expect(startPublicFilter(pathFromPublic, graph)).toBe(true);
-    expect(startPublicFilter(pathNotPublic, graph)).toBe(false);
+    expect(StartPublicFilter.predicate(pathFromPublic, graph)).toBe(true);
+    expect(StartPublicFilter.predicate(pathNotPublic, graph)).toBe(false);
   });
 
-  test('hasVulnerabilityFilter should accept paths with vulnerable nodes', () => {
+  test('HasVulnerabilityFilter should accept paths with vulnerable nodes', () => {
     const pathWithVuln: Path = ['user-service', 'auth-service'];
     const pathNoVuln: Path = ['frontend', 'admin-basic-info-service'];
     
-    expect(hasVulnerabilityFilter(pathWithVuln, graph)).toBe(true);
-    expect(hasVulnerabilityFilter(pathNoVuln, graph)).toBe(false);
+    expect(HasVulnerabilityFilter.predicate(pathWithVuln, graph)).toBe(true);
+    expect(HasVulnerabilityFilter.predicate(pathNoVuln, graph)).toBe(false);
   });
 
-  test('endSinkFilter should accept paths ending at sink nodes', () => {
+  test('EndSinkFilter should accept paths ending at sink nodes', () => {
     const pathToSink: Path = ['auth-service', 'prod-postgresdb'];
     const pathNotSink: Path = ['auth-service', 'verification-code-service'];
     
-    expect(endSinkFilter(pathToSink, graph)).toBe(true);
-    expect(endSinkFilter(pathNotSink, graph)).toBe(false);
+    expect(EndSinkFilter.predicate(pathToSink, graph)).toBe(true);
+    expect(EndSinkFilter.predicate(pathNotSink, graph)).toBe(false);
   });
 });
+
 

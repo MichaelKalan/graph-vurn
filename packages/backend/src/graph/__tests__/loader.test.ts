@@ -1,4 +1,5 @@
 import { loadGraph } from '../loader.js';
+import type { Node, NormalizedEdge } from '../../types/index.js';
 
 describe('Graph Loader', () => {
   test('should load graph successfully', () => {

@@ -13,7 +13,7 @@ import ReactFlow, {
   NodeMouseHandler,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import type { Node, NormalizedEdge } from '../../../backend/src/graph/types';
+import type { Node, NormalizedEdge } from '../../../backend/src/types';
 import { calculateLayout } from '../utils/graphLayout';
 import { getNodeStyle, getEdgeStyle, getMinimapNodeColor } from '../utils/nodeStyles';
 import { renderNodeLabel } from '../utils/nodeLabel';

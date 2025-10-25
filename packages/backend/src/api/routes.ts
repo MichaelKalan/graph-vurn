@@ -53,13 +53,11 @@ export function createApiRouter(graph: Graph): Router {
       // Find paths using graph method
       const result = graph.findPaths(predicates, startNodes);
 
+      // Return only the graph structure (nodes and edges)
+      // Frontend doesn't need paths, counts, or filter echo
       res.json({
-        filters: filters,
-        pathCount: result.paths.length,
-        nodeCount: result.graph.nodes.length,
-        edgeCount: result.graph.edges.length,
-        paths: result.paths,
-        graph: result.graph,
+        nodes: result.graph.nodes,
+        edges: result.graph.edges,
       });
     } catch (error) {
       console.error('Error processing routes request:', error);

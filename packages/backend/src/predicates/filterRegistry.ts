@@ -1,57 +1,32 @@
-import type { Predicate } from '../graph/pathfinder.js';
-import { startPublicFilter, hasVulnerabilityFilter, endSinkFilter } from './filters.js';
+import type { Predicate, FilterDefinition } from '../types/index.js';
+import { ALL_FILTERS } from './filters/index.js';
 
 /**
- * Filter definition
+ * Auto-generate filter definitions from filters/ directory
+ * Filters are automatically discovered via ALL_FILTERS array
  */
-export interface FilterDefinition {
-  name: string;
-  predicate: Predicate;
-  description: string;
-}
+const FILTER_DEFINITIONS: FilterDefinition[] = ALL_FILTERS;
 
 /**
- * Central registry of all available filters
- * ADD NEW FILTERS HERE ONLY
+ * Optimized registry map for O(1) lookups
+ * Maps filter name -> FilterDefinition
  */
-export const FILTER_REGISTRY: FilterDefinition[] = [
-  {
-    name: 'startPublic',
-    predicate: startPublicFilter,
-    description: 'Path must start from a public node',
-  },
-  {
-    name: 'hasVulnerability',
-    predicate: hasVulnerabilityFilter,
-    description: 'Path must contain at least one vulnerable node',
-  },
-  {
-    name: 'endSink',
-    predicate: endSinkFilter,
-    description: 'Path must end at a sink node (RDS or SQS)',
-  },
-];
+const FILTER_MAP = new Map<string, FilterDefinition>(
+  FILTER_DEFINITIONS.map((filter) => [filter.name, filter])
+);
 
 /**
- * Get predicate by filter name
+ * Array export for backwards compatibility (iteration, etc.)
  */
-export function getPredicateByName(name: string): Predicate | undefined {
-  return FILTER_REGISTRY.find((f) => f.name === name)?.predicate;
-}
+export const FILTER_REGISTRY = FILTER_DEFINITIONS;
 
 /**
- * Get all filter names
- */
-export function getAllFilterNames(): string[] {
-  return FILTER_REGISTRY.map((f) => f.name);
-}
-
-/**
- * Get predicates for multiple filter names
+ * Get predicates for multiple filter names (optimized with Map)
+ * Time complexity: O(N) where N = number of filter names
  */
 export function getPredicates(filterNames: string[]): Predicate[] {
   return filterNames
-    .map((name) => getPredicateByName(name))
+    .map((name) => FILTER_MAP.get(name)?.predicate)
     .filter((p): p is Predicate => p !== undefined);
 }
 
@@ -59,6 +34,6 @@ export function getPredicates(filterNames: string[]): Predicate[] {
  * Get all available filters
  */
 export function getAllFilters(): FilterDefinition[] {
-  return FILTER_REGISTRY;
+  return FILTER_DEFINITIONS;
 }
 

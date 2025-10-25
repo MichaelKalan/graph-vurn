@@ -1,4 +1,5 @@
-import { getAllFilterNames } from '../predicates/filterRegistry.js';
+import { FILTER_REGISTRY } from '../predicates/filterRegistry.js';
+import type { FilterParams } from '../types/index.js';
 
 /**
  * Parse boolean query parameters
@@ -9,20 +10,14 @@ export function parseBoolean(value: string | undefined): boolean {
 }
 
 /**
- * Filter parameters - dynamically typed based on registry
- */
-export type FilterParams = Record<string, boolean>;
-
-/**
  * Validate and parse filter parameters from query string
  * Automatically handles all filters from the registry
  */
 export function validateFilters(query: any): FilterParams {
-  const filterNames = getAllFilterNames();
   const result: FilterParams = {};
 
-  for (const filterName of filterNames) {
-    result[filterName] = parseBoolean(query[filterName]);
+  for (const filter of FILTER_REGISTRY) {
+    result[filter.name] = parseBoolean(query[filter.name]);
   }
 
   return result;

@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
-import { validateFilters, getActiveFilters, FilterParams } from './validation.js';
+import { validateFilters, getActiveFilters } from './validation.js';
 import { getPredicates } from '../predicates/filterRegistry.js';
-import type { Predicate } from '../graph/pathfinder.js';
+import type { Predicate, FilterParams } from '../types/index.js';
 
 // Extend Express Request to include our custom properties
 declare global {

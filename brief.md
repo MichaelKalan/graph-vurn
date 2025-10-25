@@ -4,7 +4,7 @@
 - The FE only needs to visualize the results. Complexity stays on the BE.
 
 ## Key Considerations
-- **Extensibility**: I want to avoid switch statements or hardcoded filter combinations. A predicate registry, where filters can be dynamically composed will help with that.
+- **Extensibility**: I want to avoid switch statements or hardcoded filter combinations. A filter registry, where filters can be dynamically composed will help with that. 
 
 - **Performance**: Even though the dataset is small, the algorithm should handle growth gracefully. DFS is simple, but will require guardrails: depth limit, early stop at sinks, and visited set cycle prevention.
 
@@ -20,33 +20,12 @@
 
 I will go with **DFS with post filtering** for clarity, plus early-stop optimization for sink nodes.
 
-## Implementation Flow
-### Step 1: Schema & Loader
-- Parse the JSON once into a typed graph object.
-- Normalize `to` into an array (since input varies).
-- Build both adjacency and reverse adjacency maps for future flexibility.
+## Analysis
+- **Extensibility**: Implemented a filters registry that pulls filters and their predicates as objects from a designated directory. The middleware is not aware of the available filters allowing for flexibility.
 
-### Step 2: Predicate Registry
-- Implemented each filter as a reusable predicate function.
-- Registered them in a map, e.g. `{ startPublic, endSink, hasVulnerability }`.
-- Request parameters are matched dynamically to predicate names.
+- **Performance**: The queries and the searches are performant, distinguishing between node types at construction and handling adjacency too.
 
-### Step 3: Traversal & Filtering
-- DFS traversal from all nodes or filtered sources.
-- Accumulate paths up to `maxDepth`.
-- Apply the conjunction of enabled predicates.
-- Reduce matching paths into a distinct subgraph (nodes + edges).
-
-### Step 4: API Layer
-- `/routes` endpoint with query params.
-- Validation via Zod.
-- Response structure includes both `paths` and the minimized graph to simplify the FE rendering.
-
-### Step 5: Frontend
-- React app with simple checkbox filters and a graph visualization.
-- Colored nodes based on kind and vulnerability.
-- Display node tooltips (metadata and vulnerability details).
-
+- **Simplicity vs. Scale**: Simplicity was achieved while keeping potential scale in mind.
 
 ## Scaling Beyond the Assignment
 If the system evolved into a real product:

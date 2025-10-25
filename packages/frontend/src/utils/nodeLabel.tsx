@@ -1,4 +1,4 @@
-import type { Node } from '../../../backend/src/graph/types';
+import type { Node } from '../../../backend/src/types';
 import { hasHighSeverityVulnerability } from './nodeStyles';
 
 /**

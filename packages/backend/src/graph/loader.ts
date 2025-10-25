@@ -1,8 +1,14 @@
 import { readFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import type { RawGraph, Node, NormalizedEdge, Path, PathResult } from './types.js';
-import type { Predicate } from './pathfinder.js';
+import type { 
+  RawGraph, 
+  Node, 
+  NormalizedEdge, 
+  Path, 
+  PathResult,
+  Predicate 
+} from '../types/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -17,43 +23,68 @@ export class Graph {
   nodes: Map<string, Node>;
   edges: NormalizedEdge[];
   adjacencyList: Map<string, string[]>;
+  
+  // Cached node sets for O(1) lookups
+  private publicNodeIds: Set<string>;
+  private vulnerableNodeIds: Set<string>;
+  private sinkNodeIds: Set<string>;
 
-  constructor(nodes: Map<string, Node>, edges: NormalizedEdge[], adjacencyList: Map<string, string[]>) {
+  constructor(
+    nodes: Map<string, Node>, 
+    edges: NormalizedEdge[], 
+    adjacencyList: Map<string, string[]>,
+    publicNodeIds: Set<string>,
+    vulnerableNodeIds: Set<string>,
+    sinkNodeIds: Set<string>
+  ) {
     this.nodes = nodes;
     this.edges = edges;
     this.adjacencyList = adjacencyList;
+    this.publicNodeIds = publicNodeIds;
+    this.vulnerableNodeIds = vulnerableNodeIds;
+    this.sinkNodeIds = sinkNodeIds;
   }
 
   /**
-   * Get all nodes of a specific kind
-   */
-  getNodesByKind(kind: string): Node[] {
-    return Array.from(this.nodes.values()).filter((node) => node.kind === kind);
-  }
-
-  /**
-   * Get all public nodes
+   * Get all public nodes (optimized with caching)
    */
   getPublicNodes(): Node[] {
-    return Array.from(this.nodes.values()).filter(
-      (node) => node.publicExposed === true
-    );
+    return Array.from(this.publicNodeIds).map((name) => this.nodes.get(name)!);
   }
 
   /**
-   * Get all nodes with vulnerabilities
+   * Get all nodes with vulnerabilities (optimized with caching)
    */
   getVulnerableNodes(): Node[] {
-    return Array.from(this.nodes.values()).filter(
-      (node) => node.vulnerabilities && node.vulnerabilities.length > 0
-    );
+    return Array.from(this.vulnerableNodeIds).map((name) => this.nodes.get(name)!);
   }
 
   /**
-   * Check if a node is a sink (infrastructure node)
+   * Check if a node is a sink (optimized with caching)
    */
   isSinkNode(node: Node): boolean {
-    return node.kind === 'rds' || node.kind === 'sqs';
+    return this.sinkNodeIds.has(node.name);
+  }
+  
+  /**
+   * Fast check if a node ID is public (O(1))
+   */
+  isPublicNode(nodeId: string): boolean {
+    return this.publicNodeIds.has(nodeId);
+  }
+  
+  /**
+   * Fast check if a node ID is vulnerable (O(1))
+   */
+  isVulnerableNode(nodeId: string): boolean {
+    return this.vulnerableNodeIds.has(nodeId);
+  }
+  
+  /**
+   * Fast check if a node ID is a sink (O(1))
+   */
+  isSinkNodeById(nodeId: string): boolean {
+    return this.sinkNodeIds.has(nodeId);
   }
 
   /**
@@ -185,15 +216,31 @@ export function loadGraph(filePath?: string): Graph {
 
 /**
  * Process raw graph into a structured format with adjacency list
+ * Optimized: Single-pass processing with cache computation
  */
 function processGraph(rawGraph: RawGraph): Graph {
-  // Create nodes map
+  // Create nodes map and pre-compute cached sets in single pass
   const nodes = new Map<string, Node>();
+  const publicNodeIds = new Set<string>();
+  const vulnerableNodeIds = new Set<string>();
+  const sinkNodeIds = new Set<string>();
+
   for (const node of rawGraph.nodes) {
     nodes.set(node.name, node);
+    
+    // Pre-compute cache sets while we're iterating
+    if (node.publicExposed) {
+      publicNodeIds.add(node.name);
+    }
+    if (node.vulnerabilities && node.vulnerabilities.length > 0) {
+      vulnerableNodeIds.add(node.name);
+    }
+    if (node.kind === 'rds' || node.kind === 'sqs') {
+      sinkNodeIds.add(node.name);
+    }
   }
 
-  // Normalize edges (convert to array to string[])
+  // Normalize edges and build adjacency list
   const normalizedEdges: NormalizedEdge[] = [];
   const adjacencyList = new Map<string, string[]>();
 
@@ -210,15 +257,17 @@ function processGraph(rawGraph: RawGraph): Graph {
 
       normalizedEdges.push({ from, to });
 
-      // Build adjacency list
-      if (!adjacencyList.has(from)) {
-        adjacencyList.set(from, []);
+      // Build adjacency list - optimized with get/set pattern
+      const neighbors = adjacencyList.get(from);
+      if (neighbors) {
+        neighbors.push(to);
+      } else {
+        adjacencyList.set(from, [to]);
       }
-      adjacencyList.get(from)!.push(to);
     }
   }
 
-  return new Graph(nodes, normalizedEdges, adjacencyList);
+  return new Graph(nodes, normalizedEdges, adjacencyList, publicNodeIds, vulnerableNodeIds, sinkNodeIds);
 }
 
 

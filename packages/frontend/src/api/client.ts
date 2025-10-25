@@ -1,4 +1,4 @@
-import type { Node, NormalizedEdge } from '../../../backend/src/graph/types';
+import type { Node, NormalizedEdge } from '../../../backend/src/types';
 
 export interface FilterState {
   startPublic: boolean;
@@ -7,15 +7,8 @@ export interface FilterState {
 }
 
 export interface PathResult {
-  filters: FilterState;
-  pathCount: number;
-  nodeCount: number;
-  edgeCount: number;
-  paths: string[][];
-  graph: {
-    nodes: Node[];
-    edges: NormalizedEdge[];
-  };
+  nodes: Node[];
+  edges: NormalizedEdge[];
 }
 
 export interface FilterDefinition {

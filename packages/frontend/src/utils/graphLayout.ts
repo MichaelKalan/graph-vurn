@@ -1,5 +1,5 @@
 import dagre from 'dagre';
-import type { Node, NormalizedEdge } from '../../../backend/src/graph/types';
+import type { Node, NormalizedEdge } from '../../../backend/src/types';
 
 /**
  * Graph layout configuration

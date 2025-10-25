@@ -5,7 +5,7 @@ import { VulnerabilitySidebar } from './components/VulnerabilitySidebar';
 import { Legend } from './components/Legend';
 import { fetchPaths } from './api/client';
 import type { PathResult } from './api/client';
-import type { Node } from '../../backend/src/graph/types';
+import type { Node } from '../../backend/src/types';
 import './App.css';
 
 function App() {
@@ -88,8 +88,8 @@ function App() {
 
           {!loading && !error && result && (
             <GraphView 
-              nodes={result.graph.nodes} 
-              edges={result.graph.edges}
+              nodes={result.nodes} 
+              edges={result.edges}
               onNodeClick={handleNodeClick}
               onBackgroundClick={handleCloseSidebar}
               selectedNodeName={selectedNode?.name ?? null}
